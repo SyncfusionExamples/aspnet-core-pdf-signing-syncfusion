@@ -5,8 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Syncfusion.Licensing" Version="*" />
+  <ItemGroup>   
     <PackageReference Include="Syncfusion.Pdf.Net.Core" Version="*" />
   </ItemGroup>
 </Project>
