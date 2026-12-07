@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Sign PDF";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-1">Sign a PDF with an A1 Digital Certificate</h1>
+                <p class="text-muted">Upload your own files or use the bundled samples.</p>
+
+                <form id="signForm" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label for="pdfFile" class="form-label fw-semibold">PDF document</label>
+                        <input class="form-control" type="file" id="pdfFile" accept=".pdf,application/pdf" />
+                        <div class="default-file text-muted mt-1" id="pdfInfo">Default: SampleDocument.pdf
+                            (<a href="~/Samples/SampleDocument.pdf" target="_blank">preview</a>)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="certFile" class="form-label fw-semibold">Digital certificate (.pfx / .p12)</label>
+                        <input class="form-control" type="file" id="certFile" accept=".pfx,.p12" />
+                        <div class="default-file text-muted mt-1" id="certInfo">Default: TestCertificate.pfx</div>
+                    </div>
+
+                    <div class="mb-3" id="passwordGroup" hidden>
+                        <label for="password" class="form-label fw-semibold">Certificate password</label>
+                        <input class="form-control" type="password" id="password" autocomplete="off" value="syncfusion" />
+                        <div class="form-text">Required to access the certificate's private key. Default sample certificate password: <code>syncfusion</code></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="signBtn" disabled>Generate Signed PDF</button>
+                </form>
+
+                <div id="message" class="alert mt-4 d-none" role="alert"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const $ = id => document.getElementById(id);
+    const pdf = $('pdfFile'), cert = $('certFile'), pwd = $('password');
+
+    // A default sample is always selected, so files are available from page load.
+    // The password box is shown as soon as a certificate (default or uploaded) is selected.
+    $('passwordGroup').hidden = false;
+
+    function refresh() {
+        $('pdfInfo').textContent = pdf.files.length ? pdf.files[0].name : 'Default: SampleDocument.pdf';
+        $('certInfo').textContent = cert.files.length ? cert.files[0].name : 'Default: TestCertificate.pfx';
+        $('signBtn').disabled = pwd.value.length === 0;
+    }
+    [pdf, cert, pwd].forEach(e => e.addEventListener('input', refresh));
+
+    function show(text, ok) {
+        const m = $('message');
+        m.textContent = text;
+        m.className = 'alert mt-4 ' + (ok ? 'alert-success' : 'alert-danger');
+    }
+
+    $('signForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        $('signBtn').disabled = true;
+        const fd = new FormData();
+        if (pdf.files.length) fd.append('pdfFile', pdf.files[0]);
+        if (cert.files.length) fd.append('certFile', cert.files[0]);
+        fd.append('password', pwd.value);
+        fd.append('__RequestVerificationToken', document.querySelector('input[name=__RequestVerificationToken]').value);
+        try {
+            const res = await fetch('@Url.Action("Sign", "Home")', { method: 'POST', body: fd });
+            const data = await res.json();
+            show(data.message, res.ok);
+            if (res.ok) {
+                // Start the download automatically.
+                const a = document.createElement('a');
+                a.href = data.downloadUrl;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }
+        } catch {
+            show('Unable to reach the server.', false);
+        }
+        refresh();
+    });
+    refresh();
+</script>
+}
