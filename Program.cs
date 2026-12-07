@@ -1,9 +1,10 @@
 using SignPDFDocumentswithDigitalCertificates.Services;
+using Syncfusion.Licensing;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add your license key here.
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Valid License Key");
+SyncfusionLicenseProvider.RegisterLicense("Valid License Key");
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddMemoryCache();
